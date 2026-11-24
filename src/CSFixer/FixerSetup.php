@@ -92,6 +92,7 @@ final class FixerSetup
         'string_implicit_backslashes'             => ['single_quoted' => 'ignore'],
         'ternary_to_null_coalescing'              => true,
         'trailing_comma_in_multiline'             => false,
+        'type_declaration_spaces'                 => ['elements' => ['function']],
         'yoda_style'                              => false
     ];
 
