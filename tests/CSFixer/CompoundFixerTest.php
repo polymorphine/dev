@@ -30,7 +30,9 @@ class CompoundFixerTest extends TestCase
     /** @dataProvider fileList */
     public function test_FixedFiles_MatchExpectations(string $fileExpected, string $fileGiven)
     {
-        $this->assertSame(file_get_contents($fileExpected), self::$runner->fix(file_get_contents($fileGiven)));
+        $givenCode    = file_get_contents($fileGiven);
+        $expectedCode = file_get_contents($fileExpected);
+        $this->assertSame($expectedCode, self::$runner->fix($givenCode)->fixedCode);
     }
 
     public static function fileList(): iterable

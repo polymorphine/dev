@@ -47,31 +47,25 @@ class FixerTestRunner
         $this->fixers = $fixers;
     }
 
-    /**
-     * @see Runner::fixFile()
-     *
-     * @param string      $sourceCode
-     * @param SplFileInfo $file
-     *
-     * @return string
-     */
-    public function fix(string $sourceCode, ?SplFileInfo $file = null): string
+    /** @see Runner::fixFile() */
+    public function fix(string $sourceCode): FixResult
     {
-        $file ??= new SplFileInfo(__FILE__);
-
-        $tokens = Tokens::fromCode($sourceCode);
+        $file    = new SplFileInfo(__FILE__);
+        $applied = [];
+        $tokens  = Tokens::fromCode($sourceCode);
         foreach ($this->fixers as $fixer) {
-            $this->applyFixer($tokens, $fixer, $file);
+            $this->applyFixer($tokens, $fixer, $file) && $applied[] = $fixer->getName();
         }
-        return $tokens->generateCode();
+        return new FixResult($tokens->generateCode(), $applied);
     }
 
-    private function applyFixer(Tokens $tokens, FixerInterface $fixer, SplFileInfo $file): void
+    private function applyFixer(Tokens $tokens, FixerInterface $fixer, SplFileInfo $file): bool
     {
-        if (!$fixer->isCandidate($tokens)) { return; }
+        if (!$fixer->isCandidate($tokens)) { return false; }
         $fixer->fix($file, $tokens);
-        if (!$tokens->isChanged()) { return; }
+        if (!$tokens->isChanged()) { return false; }
         $tokens->clearEmptyTokens();
         $tokens->clearChanged();
+        return true;
     }
 }

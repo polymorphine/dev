@@ -34,7 +34,7 @@ abstract class FixerTest extends TestCase
 
     public function assertFixed(string $code, string $expected): void
     {
-        $this->assertSame($expected, $this->fixerTestRunner()->fix($code));
+        $this->assertSame($expected, $this->fixerTestRunner()->fix($code)->fixedCode);
     }
 
     public function assertUnchanged(string $code): void
