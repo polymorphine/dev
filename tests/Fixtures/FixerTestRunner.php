@@ -11,9 +11,9 @@
 
 namespace Polymorphine\Dev\Tests\Fixtures;
 
+use Polymorphine\Dev\CSFixer\FixerSetup;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\Tokenizer\Tokens;
-use PhpCsFixer\ConfigInterface;
 use PhpCsFixer\FixerFactory;
 use PhpCsFixer\RuleSet\RuleSet;
 use PhpCsFixer\Runner\Runner;
@@ -23,8 +23,15 @@ use SplFileInfo;
 
 class FixerTestRunner
 {
-    public static function withConfig(ConfigInterface $config): self
+    private static self $compoundRunner;
+
+    public static function batch(): self
     {
+        if (isset(self::$compoundRunner)) { return self::$compoundRunner; }
+
+        FixerSetup::init(dirname(__DIR__, 2));
+        $config = FixerSetup::config();
+
         $fixerFactory = new FixerFactory();
         $fixerFactory->registerBuiltInFixers();
         $fixerFactory->registerCustomFixers($config->getCustomFixers());
@@ -34,7 +41,7 @@ class FixerTestRunner
             ->setWhitespacesConfig(new WhitespacesFixerConfig($config->getIndent(), $config->getLineEnding()))
             ->getFixers();
 
-        return new self($fixers);
+        return self::$compoundRunner = new self($fixers);
     }
 
     private array $fixers;

@@ -12,7 +12,6 @@
 namespace Polymorphine\Dev\Tests\CSFixer;
 
 use PHPUnit\Framework\TestCase;
-use Polymorphine\Dev\CSFixer\FixerSetup;
 use Polymorphine\Dev\Tests\Fixtures;
 
 
@@ -28,14 +27,6 @@ class AppliedFixersTest extends TestCase
          * with this source code in the file LICENSE.
          */
         CODE;
-
-    private static Fixtures\FixerTestRunner $runner;
-
-    public static function setUpBeforeClass(): void
-    {
-        FixerSetup::init(dirname(__DIR__, 2));
-        self::$runner = Fixtures\FixerTestRunner::withConfig(FixerSetup::config());
-    }
 
     public function test_HeaderCommentFix()
     {
@@ -67,7 +58,7 @@ class AppliedFixersTest extends TestCase
     {
         $ignoreHeader || $code = str_replace('{%HEADER%}', self::HEADER, $code);
 
-        $appliedFixers = self::$runner->fix($code)->appliedFixers;
+        $appliedFixers = Fixtures\FixerTestRunner::batch()->fix($code)->appliedFixers;
         $ignoreHeader && $appliedFixers = array_values(array_diff($appliedFixers, ['header_comment']));
         $this->assertEquals($fixers, $appliedFixers);
     }
