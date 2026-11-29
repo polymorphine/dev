@@ -49,25 +49,26 @@ class AppliedFixersTest extends TestCase
             
             CODE;
 
-        $this->assertAppliedFixers(['header_comment'], $code);
+        $this->assertAppliedFixers($code, ['header_comment'], false);
     }
 
     public function test_OpeningTagLineSpacing()
     {
-        $header = self::HEADER;
-        $code   = <<<CODE
+        $code = <<<'CODE'
             <?php
             declare(strict_types=1);
-
-            {$header}
             
             CODE;
 
-        $this->assertAppliedFixers(['Polymorphine/opening_tag_line_spacing'], $code);
+        $this->assertAppliedFixers($code, ['Polymorphine/opening_tag_line_spacing']);
     }
 
-    private function assertAppliedFixers(array $fixers, string $code): void
+    private function assertAppliedFixers(string $code, array $fixers, bool $ignoreHeader = true): void
     {
-        $this->assertEquals($fixers, self::$runner->fix($code)->appliedFixers);
+        $ignoreHeader || $code = str_replace('{%HEADER%}', self::HEADER, $code);
+
+        $appliedFixers = self::$runner->fix($code)->appliedFixers;
+        $ignoreHeader && $appliedFixers = array_values(array_diff($appliedFixers, ['header_comment']));
+        $this->assertEquals($fixers, $appliedFixers);
     }
 }
