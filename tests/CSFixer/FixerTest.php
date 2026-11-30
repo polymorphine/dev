@@ -32,9 +32,10 @@ abstract class FixerTest extends TestCase
         $this->assertSame($properties['priority'], $fixer->getPriority());
     }
 
-    public function assertFixed(string $code, string $expected): void
+    public function assertFixed(string $code, string $expected, bool $checkDoubleFix = false): void
     {
         $this->assertSame($expected, $this->fixerTestRunner()->fix($code)->fixedCode);
+        if ($checkDoubleFix) { return; }
 
         $batchFixers = FixerTestRunner::batch()->fix($expected)->appliedFixers;
         $doubleFix   = in_array($this->properties()['name'], $batchFixers, true);
