@@ -11,9 +11,9 @@
 
 namespace Polymorphine\Dev\Tests\Fixtures;
 
+use Polymorphine\Dev\CSFixer\FixerSetup;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\Tokenizer\Tokens;
-use PhpCsFixer\ConfigInterface;
 use PhpCsFixer\FixerFactory;
 use PhpCsFixer\RuleSet\RuleSet;
 use PhpCsFixer\Runner\Runner;
@@ -23,8 +23,15 @@ use SplFileInfo;
 
 class FixerTestRunner
 {
-    public static function withConfig(ConfigInterface $config): self
+    private static self $compoundRunner;
+
+    public static function batch(): self
     {
+        if (isset(self::$compoundRunner)) { return self::$compoundRunner; }
+
+        FixerSetup::init(dirname(__DIR__, 2));
+        $config = FixerSetup::config();
+
         $fixerFactory = new FixerFactory();
         $fixerFactory->registerBuiltInFixers();
         $fixerFactory->registerCustomFixers($config->getCustomFixers());
@@ -34,7 +41,7 @@ class FixerTestRunner
             ->setWhitespacesConfig(new WhitespacesFixerConfig($config->getIndent(), $config->getLineEnding()))
             ->getFixers();
 
-        return new self($fixers);
+        return self::$compoundRunner = new self($fixers);
     }
 
     private array $fixers;
@@ -47,31 +54,25 @@ class FixerTestRunner
         $this->fixers = $fixers;
     }
 
-    /**
-     * @see Runner::fixFile()
-     *
-     * @param string      $sourceCode
-     * @param SplFileInfo $file
-     *
-     * @return string
-     */
-    public function fix(string $sourceCode, ?SplFileInfo $file = null): string
+    /** @see Runner::fixFile() */
+    public function fix(string $sourceCode): FixResult
     {
-        $file ??= new SplFileInfo(__FILE__);
-
-        $tokens = Tokens::fromCode($sourceCode);
+        $file    = new SplFileInfo(__FILE__);
+        $applied = [];
+        $tokens  = Tokens::fromCode($sourceCode);
         foreach ($this->fixers as $fixer) {
-            $this->applyFixer($tokens, $fixer, $file);
+            $this->applyFixer($tokens, $fixer, $file) && $applied[] = $fixer->getName();
         }
-        return $tokens->generateCode();
+        return new FixResult($tokens->generateCode(), $applied);
     }
 
-    private function applyFixer(Tokens $tokens, FixerInterface $fixer, SplFileInfo $file): void
+    private function applyFixer(Tokens $tokens, FixerInterface $fixer, SplFileInfo $file): bool
     {
-        if (!$fixer->isCandidate($tokens)) { return; }
+        if (!$fixer->isCandidate($tokens)) { return false; }
         $fixer->fix($file, $tokens);
-        if (!$tokens->isChanged()) { return; }
+        if (!$tokens->isChanged()) { return false; }
         $tokens->clearEmptyTokens();
         $tokens->clearChanged();
+        return true;
     }
 }

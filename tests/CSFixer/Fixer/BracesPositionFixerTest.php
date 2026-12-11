@@ -26,9 +26,9 @@ class BracesPositionFixerTest extends FixerTest
     /**
      * @dataProvider codeSamplesWithBraces
      */
-    public function test_BracesPositionForControlStructures_AreFixed(string $expected, ?string $input = null): void
+    public function test_BracesPositionsFixer(string $expected, ?string $input = null, bool $doubleFix = false): void
     {
-        $input ? $this->assertFixed($input, $expected) : $this->assertUnchanged($expected);
+        $input ? $this->assertFixed($input, $expected, $doubleFix) : $this->assertUnchanged($expected);
     }
 
     /** @return iterable<string, list<string>> */

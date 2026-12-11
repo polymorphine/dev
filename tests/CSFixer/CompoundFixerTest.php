@@ -12,25 +12,17 @@
 namespace Polymorphine\Dev\Tests\CSFixer;
 
 use PHPUnit\Framework\TestCase;
-use Polymorphine\Dev\CSFixer\FixerSetup;
 use Polymorphine\Dev\Tests\Fixtures;
 
 
 /** @group integrated */
 class CompoundFixerTest extends TestCase
 {
-    private static Fixtures\FixerTestRunner $runner;
-
-    public static function setUpBeforeClass(): void
-    {
-        FixerSetup::init(dirname(__DIR__, 2));
-        self::$runner = Fixtures\FixerTestRunner::withConfig(FixerSetup::config());
-    }
-
     /** @dataProvider fileList */
     public function test_FixedFiles_MatchExpectations(string $fileExpected, string $fileGiven)
     {
-        $this->assertSame(file_get_contents($fileExpected), self::$runner->fix(file_get_contents($fileGiven)));
+        $fixResult = Fixtures\FixerTestRunner::batch()->fix(file_get_contents($fileGiven));
+        $this->assertSame(file_get_contents($fileExpected), $fixResult->fixedCode);
     }
 
     public static function fileList(): iterable
