@@ -362,18 +362,18 @@ class BracesPositionFixerTest extends FixerTest
             }
             PHP];
 
-        yield 'next line with multiline signature and return type (array)' => [<<<'PHP'
+        yield 'next line with multiline signature and no return type' => [<<<'PHP'
             <?php
             function foo(
                 $foo
-            ): array {
+            ) {
                 fooz();
             }
             PHP, <<<'PHP'
             <?php
             function foo(
                 $foo
-            ): array
+            )
             {
                 fooz();
             }
