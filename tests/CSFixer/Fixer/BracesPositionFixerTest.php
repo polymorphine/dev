@@ -115,7 +115,7 @@ class BracesPositionFixerTest extends FixerTest
                 {
                     foo();
                 }
-            PHP];
+            PHP, true];
 
         yield 'foreach' => [<<<'PHP'
             <?php
@@ -439,7 +439,7 @@ class BracesPositionFixerTest extends FixerTest
                 $foo): int {
                 fooz();
             }
-            PHP];
+            PHP, true];
 
         yield 'multiple elseifs' => [<<<'PHP'
             <?php if ($foo) {

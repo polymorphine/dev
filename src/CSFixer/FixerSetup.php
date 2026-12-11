@@ -37,6 +37,7 @@ final class FixerSetup
         'align_multiline_comment'                 => true,
         'backtick_to_shell_exec'                  => true,
         'binary_operator_spaces'                  => ['operators' => ['=>' => null, '=' => null]],
+        'blank_line_after_namespace'              => false,
         'blank_line_after_opening_tag'            => false,
         'blank_line_before_statement'             => false,
         'braces_position'                         => false,
@@ -92,6 +93,7 @@ final class FixerSetup
         'string_implicit_backslashes'             => ['single_quoted' => 'ignore'],
         'ternary_to_null_coalescing'              => true,
         'trailing_comma_in_multiline'             => false,
+        'type_declaration_spaces'                 => ['elements' => ['function']],
         'yoda_style'                              => false
     ];
 

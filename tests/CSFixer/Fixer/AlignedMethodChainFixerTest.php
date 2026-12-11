@@ -80,7 +80,7 @@ class AlignedMethodChainFixerTest extends FixerTest
             
             CODE;
 
-        $this->assertFixed($code, $expected);
+        $this->assertFixed($code, $expected, true);
     }
 
     public function test_CodeWithoutObjectOperator_IsSkipped()

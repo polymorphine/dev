@@ -80,7 +80,7 @@ class ExtraBlankLinesFixerTest extends FixerTest
             <?php
             
             
-            namespace Some\Package; //comment
+            namespace Some\Package;
             interface ExampleInterface
             {
                 private function doSomething(): void;
@@ -91,7 +91,7 @@ class ExtraBlankLinesFixerTest extends FixerTest
         $expected = <<<'CODE'
             <?php
             
-            namespace Some\Package; //comment
+            namespace Some\Package;
             
             
             interface ExampleInterface
