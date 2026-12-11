@@ -35,6 +35,13 @@ abstract class FixerTest extends TestCase
     public function assertFixed(string $code, string $expected): void
     {
         $this->assertSame($expected, $this->fixerTestRunner()->fix($code)->fixedCode);
+
+        $batchFixers = FixerTestRunner::batch()->fix($expected)->appliedFixers;
+        $doubleFix   = in_array($this->properties()['name'], $batchFixers, true);
+        if (!$doubleFix) { return; }
+
+        $message = 'Double Fix detected with:' . PHP_EOL . '- %s';
+        $this->markTestIncomplete(sprintf($message, implode(PHP_EOL . '- ', $batchFixers)));
     }
 
     public function assertUnchanged(string $code): void
