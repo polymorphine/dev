@@ -37,6 +37,7 @@ final class FixerSetup
         'align_multiline_comment'                 => true,
         'backtick_to_shell_exec'                  => true,
         'binary_operator_spaces'                  => ['operators' => ['=>' => null, '=' => null]],
+        'blank_line_after_namespace'              => false,
         'blank_line_after_opening_tag'            => false,
         'blank_line_before_statement'             => false,
         'braces_position'                         => false,

@@ -27,7 +27,7 @@ final class ExtraBlankLinesFixer implements FixerInterface
 
     public function getDefinition(): FixerDefinition
     {
-        return new FixerDefinition('Adds second line break before class definition.', []);
+        return new FixerDefinition('Two blank lines before class definition and at least one after namespace.', []);
     }
 
     public function isCandidate(Tokens $tokens): bool
@@ -53,13 +53,20 @@ final class ExtraBlankLinesFixer implements FixerInterface
     public function fix(SplFileInfo $file, Tokens $tokens): void
     {
         $idx = $tokens->getSize() - 1;
+
+        $classSpacingIdx = null;
         while ($idx = $tokens->getPrevTokenOfKind($idx, [[T_WHITESPACE]])) {
             if (!$this->hasLineBreak($tokens[$idx])) { continue; }
             if ($this->isClassDef($idx + 1, $tokens)) {
                 $def = $idx + 1;
                 $idx = $tokens->getPrevMeaningfulToken($idx);
-                $this->fixBeforeClass($idx, $def, $tokens);
+
+                $classSpacingIdx = $this->twoLinesBeforeClass($idx, $def, $tokens);
                 continue;
+            }
+
+            if ($tokens[$idx + 1]->isGivenKind(T_NAMESPACE)) {
+                $this->oneLineAfterNamespace($idx, $tokens, $classSpacingIdx);
             }
 
             $content = $tokens[$idx]->getContent();
@@ -80,12 +87,13 @@ final class ExtraBlankLinesFixer implements FixerInterface
         return $isClass($idx) || $tokens[$idx]->isGivenKind([T_FINAL, T_ABSTRACT]) && $isClass($idx + 2);
     }
 
-    private function fixBeforeClass(int $idx, int $def, Tokens $tokens): void
+    private function twoLinesBeforeClass(int $idx, int $def, Tokens $tokens): ?int
     {
-        $doubleBlank = new Token([T_WHITESPACE, "\n\n\n"]);
+        $fixed = null;
         while ($idx++ < $def) {
             if (!$this->hasLineBreak($tokens[$idx])) { continue; }
-            $tokens[$idx] = $doubleBlank;
+            $tokens[$idx] = new Token([T_WHITESPACE, "\n\n\n"]);
+            $fixed = $idx;
             break;
         }
 
@@ -94,6 +102,21 @@ final class ExtraBlankLinesFixer implements FixerInterface
             if (!$spacingWhitespace) { continue; }
             $tokens[$idx] = new Token([T_WHITESPACE, "\n"]);
         }
+
+        return $fixed;
+    }
+
+    private function oneLineAfterNamespace(int $idx, Tokens $tokens, ?int $classSpacingIdx): void
+    {
+        $next = $tokens->getNextTokenOfKind($idx + 1, [';', '{', [T_CLOSE_TAG]]);
+        if (!$tokens[$next]->equals(';')) { return; }
+
+        do {
+            $next++;
+        } while (!$this->hasLineBreak($tokens[$next]));
+
+        if ($next === $classSpacingIdx) { return; }
+        $tokens->ensureWhitespaceAtIndex($next, 0, "\n\n");
     }
 
     private function hasLineBreak(Token $token): bool
