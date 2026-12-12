@@ -17,9 +17,9 @@ use Polymorphine\Dev\CSFixer\Fixer\NoCommaMultilineArrayFixer;
 
 class NoCommaMultilineArrayFixerTest extends FixerTest
 {
-    public function test_TrailingComma_IsRemovedFromMultilineArray()
+    public static function codeSamples(): iterable
     {
-        $code = <<<'CODE'
+        yield 'Trailing comma is removed from multiline array' => [<<<'PHP'
             <?php
             
             $array = [
@@ -35,9 +35,7 @@ class NoCommaMultilineArrayFixerTest extends FixerTest
                 'nested',
                 'multiline',
             ], 'baz' => 3];
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             $array = [
@@ -53,9 +51,7 @@ class NoCommaMultilineArrayFixerTest extends FixerTest
                 'nested',
                 'multiline'
             ], 'baz' => 3];
-            CODE;
-
-        $this->assertFixed($code, $expected);
+            PHP];
     }
 
     protected function fixer(): NoCommaMultilineArrayFixer

@@ -17,66 +17,44 @@ use Polymorphine\Dev\CSFixer\Fixer\OpeningTagLineSpacingFixer;
 
 class OpeningTagLineSpacingFixerTest extends FixerTest
 {
-    public function test_FileWithoutDeclare_IsUnchanged()
+    public static function codeSamples(): iterable
     {
-        $code = <<<'CODE'
+        yield 'Code without declare is unchanged' => [<<<'PHP'
             <?php
             
             echo 'declare';
             
-            CODE;
+            PHP];
 
-        $this->assertUnchanged($code);
-    }
-
-    public function test_FileWithDeclareInFirstLine_IsUnchanged()
-    {
-        $code = <<<'CODE'
+        yield 'Declare in first line stays unchanged' => [<<<'PHP'
             <?php declare(strict_types=1);
             
             echo 'strict_types=1';
             
-            CODE;
+            PHP];
 
-        $this->assertUnchanged($code);
-    }
-
-    public function test_FileWithDifferentDeclare_IsUnchanged()
-    {
-        $code = <<<'CODE'
+        yield 'Different declare directive is ignored' => [<<<'PHP'
             <?php
             
             declare(ticks=1);
             echo 'strict_types=1';
             
-            CODE;
+            PHP];
 
-        $this->assertUnchanged($code);
-    }
-
-    public function test_DeclareNotInFirstLine_IsMoved()
-    {
-        $code = <<<'CODE'
+        yield 'Declare is moved to first line' => [<<<'PHP'
             <?php
             
             declare(strict_types=1);
             echo 'declare';
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php declare(strict_types=1);
             
             echo 'declare';
             
-            CODE;
+            PHP];
 
-        $this->assertFixed($code, $expected);
-    }
-
-    public function test_DeclareNotInFirstLine_IsMovedWIthFollowingWhitespace()
-    {
-        $code = <<<'CODE'
+        yield 'Declare is moved with following whitespace' => [<<<'PHP'
             <?php echo 'First line, huh?';
             
             /* Comment */
@@ -84,9 +62,7 @@ class OpeningTagLineSpacingFixerTest extends FixerTest
             
             echo 'declare';
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php declare(strict_types=1);
             
             echo 'First line, huh?';
@@ -94,9 +70,7 @@ class OpeningTagLineSpacingFixerTest extends FixerTest
             /* Comment */
             echo 'declare';
             
-            CODE;
-
-        $this->assertFixed($code, $expected);
+            PHP];
     }
 
     protected function fixer(): OpeningTagLineSpacingFixer

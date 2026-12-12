@@ -17,9 +17,9 @@ use Polymorphine\Dev\CSFixer\Fixer\SequenceAlignFixers\AlignedTypedPropertiesFix
 
 class AlignedTypedPropertiesFixerTest extends FixerTest
 {
-    public function test_Properties_AreAligned()
+    public static function codeSamples(): iterable
     {
-        $code = <<<'CODE'
+        yield 'Properties are aligned' => [<<<'PHP'
             <?php
             
             class ExampleClass
@@ -52,9 +52,7 @@ class AlignedTypedPropertiesFixerTest extends FixerTest
                 }
             }
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             class ExampleClass
@@ -87,9 +85,7 @@ class AlignedTypedPropertiesFixerTest extends FixerTest
                 }
             }
             
-            CODE;
-
-        $this->assertFixed($code, $expected);
+            PHP];
     }
 
     protected function fixer(): AlignedTypedPropertiesFixer

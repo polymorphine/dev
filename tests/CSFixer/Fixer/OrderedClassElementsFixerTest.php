@@ -17,9 +17,9 @@ use Polymorphine\Dev\CSFixer\Fixer\OrderedClassElementsFixer;
 
 class OrderedClassElementsFixerTest extends FixerTest
 {
-    public function test_ClassWithoutTestName_IsOrderedWithSrcConfig()
+    public static function codeSamples(): iterable
     {
-        $code = <<<'CODE'
+        yield 'Class without test name is ordered with production code config' => [<<<'PHP'
             <?php
             
             class ExampleClass extends BaseExample implements ExampleInterface
@@ -49,9 +49,7 @@ class OrderedClassElementsFixerTest extends FixerTest
                 }
             }
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             class ExampleClass extends BaseExample implements ExampleInterface
@@ -81,14 +79,9 @@ class OrderedClassElementsFixerTest extends FixerTest
                 public function someMethod() {}
             }
             
-            CODE;
+            PHP];
 
-        $this->assertFixed($code, $expected);
-    }
-
-    public function test_ClassWithTestName_IsOrderedWithTestConfig()
-    {
-        $code = <<<'CODE'
+        yield 'Class with test name is ordered with test code config' => [<<<'PHP'
             <?php
             
             class ExampleClassTest extends BaseExample implements ExampleInterface
@@ -122,9 +115,7 @@ class OrderedClassElementsFixerTest extends FixerTest
                 public static function staticInterfaceConstructor(array $data): ExampleInterface {}
             }
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             class ExampleClassTest extends BaseExample implements ExampleInterface
@@ -158,9 +149,7 @@ class OrderedClassElementsFixerTest extends FixerTest
                 private static function assertSomething(): void {}
             }
             
-            CODE;
-
-        $this->assertFixed($code, $expected);
+            PHP];
     }
 
     protected function fixer(): OrderedClassElementsFixer

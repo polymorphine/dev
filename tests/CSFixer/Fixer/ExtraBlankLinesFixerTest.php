@@ -17,9 +17,9 @@ use Polymorphine\Dev\CSFixer\Fixer\ExtraBlankLinesFixer;
 
 class ExtraBlankLinesFixerTest extends FixerTest
 {
-    public function test_WhitespaceBeforeClassDefinition_IsExpandedIntoTwoEmptyLines()
+    public static function codeSamples(): iterable
     {
-        $code = <<<'CODE'
+        yield 'Whitespace before class definition is expanded into two empty lines' => [<<<'PHP'
             <?php
             
             namespace Some\Package;
@@ -44,9 +44,7 @@ class ExtraBlankLinesFixerTest extends FixerTest
                 }
             }
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             namespace Some\Package;
@@ -69,14 +67,9 @@ class ExtraBlankLinesFixerTest extends FixerTest
                 }
             }
             
-            CODE;
+            PHP];
 
-        $this->assertFixed($code, $expected);
-    }
-
-    public function test_TwoEmptyLinesBeforeClassDefinition_AreInserted()
-    {
-        $code = <<<'CODE'
+        yield 'Two empty lines before class definition are insterted' => [<<<'PHP'
             <?php
             
             
@@ -86,9 +79,7 @@ class ExtraBlankLinesFixerTest extends FixerTest
                 private function doSomething(): void;
             }
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             namespace Some\Package;
@@ -99,9 +90,7 @@ class ExtraBlankLinesFixerTest extends FixerTest
                 private function doSomething(): void;
             }
             
-            CODE;
-
-        $this->assertFixed($code, $expected);
+            PHP];
     }
 
     protected function fixer(): ExtraBlankLinesFixer

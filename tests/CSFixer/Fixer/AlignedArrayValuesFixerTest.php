@@ -17,9 +17,9 @@ use Polymorphine\Dev\CSFixer\Fixer\AlignedArrayValuesFixer;
 
 class AlignedArrayValuesFixerTest extends FixerTest
 {
-    public function test_NonAssociativeArrays_AreNotChanged()
+    public static function codeSamples(): iterable
     {
-        $code = <<<'CODE'
+        yield 'Non associative arrays are not changed' => [<<<'PHP'
             <?php
             
             $x = [
@@ -27,26 +27,16 @@ class AlignedArrayValuesFixerTest extends FixerTest
                 'def'
             ];
             
-            CODE;
+            PHP];
 
-        $this->assertUnchanged($code);
-    }
-
-    public function test_SingleLineArrays_AreNotChanged()
-    {
-        $code = <<<'CODE'
+        yield 'Single line arrays are not changed' => [<<<'PHP'
             <?php
             
             $x = ['a' => 10, 'abc' => 20];
             
-            CODE;
+            PHP];
 
-        $this->assertUnchanged($code);
-    }
-
-    public function test_ArrowOperatorSpacing_IsFixed()
-    {
-        $code = <<<'CODE'
+        yield 'Arrow operator spacings are fixed' => [<<<'PHP'
             <?php
             
             $x = ['a'=> 10, 'abc' =>20, 'c'=>30];
@@ -57,9 +47,7 @@ class AlignedArrayValuesFixerTest extends FixerTest
                 'c' =>30
             ];
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             $x = ['a' => 10, 'abc' => 20, 'c' => 30];
@@ -70,14 +58,9 @@ class AlignedArrayValuesFixerTest extends FixerTest
                 'c' => 30
             ];
             
-            CODE;
+            PHP];
 
-        $this->assertFixed($code, $expected);
-    }
-
-    public function test_MultilineArrays_AreAligned()
-    {
-        $code = <<<'CODE'
+        yield 'Multiline arrays are fixed' => [<<<'PHP'
             <?php
             
             $x = [
@@ -87,9 +70,7 @@ class AlignedArrayValuesFixerTest extends FixerTest
                 'baz' => ['one' => 1]
             ];
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             $x = [
@@ -99,14 +80,9 @@ class AlignedArrayValuesFixerTest extends FixerTest
                 'baz'     => ['one' => 1]
             ];
             
-            CODE;
+            PHP];
 
-        $this->assertFixed($code, $expected);
-    }
-
-    public function test_NestedMultilineArrays_AreAligned()
-    {
-        $code = <<<'CODE'
+        yield 'Nested multiline arrays are aligned' => [<<<'PHP'
             <?php
             
             $x = [
@@ -119,9 +95,7 @@ class AlignedArrayValuesFixerTest extends FixerTest
                 'baz' => ['one' => 1]
             ];
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             $x = [
@@ -134,14 +108,9 @@ class AlignedArrayValuesFixerTest extends FixerTest
                 'baz'     => ['one' => 1]
             ];
             
-            CODE;
+            PHP];
 
-        $this->assertFixed($code, $expected);
-    }
-
-    public function test_NotExclusivelyMultilineArrays_AreNotChanged()
-    {
-        $code = <<<'CODE'
+        yield 'Multiline arrays with multiple elements per line are not changed' => [<<<'PHP'
             <?php
             
             $x = [
@@ -151,9 +120,7 @@ class AlignedArrayValuesFixerTest extends FixerTest
                 'baz' => ['one' => 1]
             ];
             
-            CODE;
-
-        $this->assertUnchanged($code);
+            PHP];
     }
 
     protected function fixer(): AlignedArrayValuesFixer

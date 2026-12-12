@@ -17,9 +17,9 @@ use Polymorphine\Dev\CSFixer\Fixer\SequenceAlignFixers\AssignmentSpacingFixer;
 
 class AssignmentSpacingFixerTest extends FixerTest
 {
-    public function test_NotGrouppedAssignmentOperators_AreSpacedWithSingleSpace()
+    public static function codeSamples(): iterable
     {
-        $code = <<<'CODE'
+        yield 'Not groupped assignment operators are spaced with single space' => [<<<'PHP'
             <?php declare(strict_types = 1);
             
             $x['foo']=10;
@@ -28,9 +28,7 @@ class AssignmentSpacingFixerTest extends FixerTest
             ];
             $another[]     ='string';
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php declare(strict_types=1);
             
             $x['foo'] = 10;
@@ -39,74 +37,50 @@ class AssignmentSpacingFixerTest extends FixerTest
             ];
             $another[] = 'string';
             
-            CODE;
+            PHP];
 
-        $this->assertFixed($code, $expected);
-    }
-
-    public function test_MisalignedVariableAssignments_AreAligned()
-    {
-        $code = <<<'CODE'
+        yield 'Misaligned variable assignments are aligned' => [<<<'PHP'
             <?php
             
             $x = 10;
             $bool = true;
             $another = 'string';
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             $x       = 10;
             $bool    = true;
             $another = 'string';
             
-            CODE;
+            PHP];
 
-        $this->assertFixed($code, $expected);
-    }
-
-    public function test_AlignedVariableAssignments_InWrongPosition_AreMoved()
-    {
-        $code = <<<'CODE'
+        yield 'Aligned variable assignments in wrong position are moved' => [<<<'PHP'
             <?php
             
             $x          = 10;
             $bool       = true;
             $another    = 'string';
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             $x       = 10;
             $bool    = true;
             $another = 'string';
             
-            CODE;
+            PHP];
 
-        $this->assertFixed($code, $expected);
-    }
-
-    public function test_AlignedVariableAssignments_RemainUnchanged()
-    {
-        $code = <<<'CODE'
+        yield 'Aligned variable assignments remain unchanged' => [<<<'PHP'
             <?php
             
             $x       = 10;
             $bool    = true;
             $another = 'string';
             
-            CODE;
+            PHP];
 
-        $this->assertUnchanged($code);
-    }
-
-    public function test_MixedKindVariableAssignments_AreAlignedSeparately()
-    {
-        $code = <<<'CODE'
+        yield 'Mixed kind variable assignments are aligned separately' => [<<<'PHP'
             <?php
             
             $x = 10;
@@ -119,9 +93,7 @@ class AssignmentSpacingFixerTest extends FixerTest
             $array['key_assoc'] = true;
             $arrayWithKey['another'] = 'aligned';
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             $x    = 10;
@@ -134,14 +106,9 @@ class AssignmentSpacingFixerTest extends FixerTest
             $array['key_assoc']      = true;
             $arrayWithKey['another'] = 'aligned';
             
-            CODE;
+            PHP];
 
-        $this->assertFixed($code, $expected);
-    }
-
-    public function test_MultilineAssignment_IsAlignedToPreceedingSibling()
-    {
-        $code = <<<'CODE'
+        yield 'Multiline assignments are aligned to preceeding siblings' => [<<<'PHP'
             <?php
             
             $x = 10;
@@ -150,9 +117,7 @@ class AssignmentSpacingFixerTest extends FixerTest
             };
             $another = 'string';
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             $x    = 10;
@@ -161,9 +126,7 @@ class AssignmentSpacingFixerTest extends FixerTest
             };
             $another = 'string';
             
-            CODE;
-
-        $this->assertFixed($code, $expected);
+            PHP];
     }
 
     protected function fixer(): AssignmentSpacingFixer
