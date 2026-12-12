@@ -32,6 +32,12 @@ abstract class FixerTest extends TestCase
         $this->assertSame($properties['priority'], $fixer->getPriority());
     }
 
+    /** @dataProvider codeSamples */
+    public function test_CodeFixes(string $given, ?string $expected = null, bool $checkDoubleFix = false)
+    {
+        $this->assertFixed($given, $expected ?? $given, $checkDoubleFix);
+    }
+
     public function assertFixed(string $code, string $expected, bool $checkDoubleFix = false): void
     {
         $this->assertSame($expected, $this->fixerTestRunner()->fix($code)->fixedCode);
@@ -48,6 +54,12 @@ abstract class FixerTest extends TestCase
     public function assertUnchanged(string $code): void
     {
         $this->assertFixed($code, $code);
+    }
+
+    /** @return iterable<string, array{given: string, expected: null|string, checkDoubleFix: null|bool}> */
+    public static function codeSamples(): iterable
+    {
+        return [];
     }
 
     abstract protected function fixer(): FixerInterface;

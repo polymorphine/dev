@@ -23,16 +23,7 @@ use PhpCsFixer\WhitespacesFixerConfig;
  */
 class BracesPositionFixerTest extends FixerTest
 {
-    /**
-     * @dataProvider codeSamplesWithBraces
-     */
-    public function test_BracesPositionsFixer(string $given, ?string $expected = null, bool $checkDoubleFix = false): void
-    {
-        $this->assertFixed($given, $expected ?? $given, $checkDoubleFix);
-    }
-
-    /** @return iterable<string, array{string, ?string, ?bool}> */
-    public static function codeSamplesWithBraces(): iterable
+    public static function codeSamples(): iterable
     {
         yield 'if' => [<<<'PHP'
             <?php
