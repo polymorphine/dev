@@ -18,6 +18,7 @@ class PhpDocTypeArray
      * @param null|Iterator $array wrong definition
      * @param Type[] $array wrong definition
      * @param Namespaced\Type[] $array wrong definition
+     * @param list{value, value3} wrong definition
      * @param array<int, Foo[]> $array wrong definition
      * @return array<Type...> wrong definition
      * @return array{
@@ -64,6 +65,7 @@ class PhpDocTypeArray
      * @param array<int> $array correct definition
      * @param array<int, string> $array correct definition
      * @param non-empty-list<sting> $array correct definition
+     * @param array{type1, null|string2, null|bool} $value correct definition
      * @param array<string, mixed> $array correct definition
      * @param Generator<int> $array correct definition
      *

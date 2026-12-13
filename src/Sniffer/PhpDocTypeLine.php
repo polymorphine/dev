@@ -23,7 +23,7 @@ class PhpDocTypeLine
     private const REGEXP_EXT_TYPES = '#(^|[^a-zA-Z])([a-zA-Z\-]+)-(string|int|array|' . self::UNREDUCED . ')#';
     private const REGEXP_NAMES     = '#(^|[^a-zA-Z])([a-zA-Z0-9\-_]+)#';
     private const REGEXP_ARRAY     = '#(^|[^a-zA-Z])(?:array|' . self::ITERABLES . ')<(T(?:, T)?)>#';
-    private const REGEXP_ASSOC     = '#(^|[^a-zA-Z])array{(T: T(?:, T: T)*)}#';
+    private const REGEXP_ASSOC     = '#(^|[^a-zA-Z])array{(?:(T: T(?:, T: T)*)|(T(?:, T)*))}#';
     private const REGEXP_CALLBACKS = '#(^|[^a-zA-Z])(?:callable|Closure)(\(T?(?:, T)*(\.\.\.)?\): T)#';
     private const REGEXP_UNREDUCED = '#(^|[^a-zA-Z0-9\-_])(?:array|' . self::UNREDUCED . ')($|[^a-zA-Z0-9\-_])#';
 

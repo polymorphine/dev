@@ -54,7 +54,7 @@ abstract class FixerTest extends TestCase
      *
      * @see self::test_CodeFixes();
      *
-     * @return iterable<string, array{given: string, expected: null|string, checkDoubleFix: null|bool}>
+     * @return iterable<string, array{string, null|string, null|bool}>
      */
     abstract public static function codeSamples(): iterable;
 
