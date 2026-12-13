@@ -161,7 +161,7 @@ class StaticConstructorsFirstFixerTest extends FixerTest
             
             PHP];
 
-        yield 'Anonymouse functions are ignored' => [<<<'PHP'
+        yield 'Anonymous functions are ignored' => [<<<'PHP'
             <?php declare(strict_types=1);
             
             class Stream implements StreamInterface
@@ -186,7 +186,11 @@ class StaticConstructorsFirstFixerTest extends FixerTest
             
                 public static function fromBodyString(string $body): self {}
             
-                public function doSomething(): string {}
+                public function cloneFunction(): callable {
+                    return static function (): self {
+                        return new self($this->resource);
+                    };
+                }
             }
             
             PHP];
