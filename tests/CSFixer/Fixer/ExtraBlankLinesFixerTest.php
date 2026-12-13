@@ -19,30 +19,87 @@ class ExtraBlankLinesFixerTest extends FixerTest
 {
     public static function codeSamples(): iterable
     {
-        yield 'Whitespace before class definition is expanded into two empty lines' => [<<<'PHP'
+        yield 'Multiple blank lines are reduced to single line' => [<<<'PHP'
+            <?php
+            
+            
+            namespace Polymorphine;
+            
+            
+            $x = 0;
+            
+            
+            if (is_even($x)) {
+            
+            
+            
+                doSomething();
+                
+                
+                return false;
+            }
+            
+            
+            // end of file
+
+            PHP, <<<'PHP'
+            <?php
+            
+            namespace Polymorphine;
+            
+            $x = 0;
+            
+            if (is_even($x)) {
+            
+                doSomething();
+            
+                return false;
+            }
+            
+            // end of file
+
+            PHP];
+
+        yield 'Blank line after namespace is added' => [<<<'PHP'
+            <?php
+            
+            namespace Polymorphine;
+            $x = 0;
+
+            PHP, <<<'PHP'
+            <?php
+            
+            namespace Polymorphine;
+            
+            $x = 0;
+
+            PHP];
+
+        yield 'Two blank lines before class are added' => [<<<'PHP'
+            <?php declare(strict_types=1);
+            
+            namespace Polymorphine;
+            
+            class TestMe {}
+
+            PHP, <<<'PHP'
+            <?php declare(strict_types=1);
+            
+            namespace Polymorphine;
+            
+            
+            class TestMe {}
+
+            PHP];
+
+        yield 'Two blank lines before class with comment are added before comment' => [<<<'PHP'
             <?php
             
             namespace Some\Package;
             /**
              * class description
              */
-            
-            final class ExampleClass
-            {
-                private ExampleClass $self;
-            
-            
-            
-                private int $idx;
-            
-                public function __construct(ExampleClass $self)
-                {
-                    $this->self = $self;
-            
-            
-                    $this->idx = 100;
-                }
-            }
+            final class ExampleClass {}
             
             PHP, <<<'PHP'
             <?php
@@ -53,30 +110,88 @@ class ExtraBlankLinesFixerTest extends FixerTest
             /**
              * class description
              */
-            final class ExampleClass
+            final class ExampleClass {}
+            
+            PHP];
+
+        yield 'Blank lines after comment before class are removed' => [<<<'PHP'
+            <?php
+            
+            namespace Some\Package;
+            
+            
+            /** class description */
+            
+            
+            final class ExampleClass {}
+            
+            PHP, <<<'PHP'
+            <?php
+            
+            namespace Some\Package;
+            
+            
+            /** class description */
+            final class ExampleClass {}
+            
+            PHP];
+
+        yield 'Namaspace and class spacing' => [<<<'PHP'
+            <?php
+            
+            namespace Some\Package;
+            use PHPUnit\Framework\TestCase;
+            /** interface description */
+            interface ExampleInterface
             {
-                private ExampleClass $self;
+                private function doSomething(TestCase $test): void;
+            }
             
-                private int $idx;
+            PHP, <<<'PHP'
+            <?php
             
-                public function __construct(ExampleClass $self)
-                {
-                    $this->self = $self;
+            namespace Some\Package;
             
-                    $this->idx = 100;
-                }
+            use PHPUnit\Framework\TestCase;
+            
+            
+            /** interface description */
+            interface ExampleInterface
+            {
+                private function doSomething(TestCase $test): void;
             }
             
             PHP];
 
-        yield 'Two empty lines before class definition are insterted' => [<<<'PHP'
+        yield 'Namespace & class with extra lines within class' => [<<<'PHP'
             <?php
             
-            
             namespace Some\Package;
-            interface ExampleInterface
+            use ExampleClass;
+            /**
+             * class description
+             */
+            
+            final class ExampleClass
             {
-                private function doSomething(): void;
+                private ExampleClass $self;
+            
+            
+            
+                private callable $hello;
+            
+                public function __construct(ExampleClass $self)
+                {
+                    $this->self = $self;
+            
+            
+                    $this->hello = function (string $name): string {
+                        $welcome = 'Hello ' . $name;
+                        
+                        
+                        return $welcome;
+                    };
+                }
             }
             
             PHP, <<<'PHP'
@@ -84,10 +199,28 @@ class ExtraBlankLinesFixerTest extends FixerTest
             
             namespace Some\Package;
             
+            use ExampleClass;
             
-            interface ExampleInterface
+            
+            /**
+             * class description
+             */
+            final class ExampleClass
             {
-                private function doSomething(): void;
+                private ExampleClass $self;
+            
+                private callable $hello;
+            
+                public function __construct(ExampleClass $self)
+                {
+                    $this->self = $self;
+            
+                    $this->hello = function (string $name): string {
+                        $welcome = 'Hello ' . $name;
+            
+                        return $welcome;
+                    };
+                }
             }
             
             PHP];
