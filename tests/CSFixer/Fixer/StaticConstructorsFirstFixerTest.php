@@ -17,9 +17,9 @@ use Polymorphine\Dev\CSFixer\Fixer\StaticConstructorsFirstFixer;
 
 class StaticConstructorsFirstFixerTest extends FixerTest
 {
-    public function test_StaticConstructors_AreMovedToBeFirstStaticMethods()
+    public static function codeSamples(): iterable
     {
-        $code = <<<'CODE'
+        yield 'Static constructors are moved to be first static methods' => [<<<'PHP'
             <?php
             
             class ExampleClass extends BaseExample implements ExampleInterface
@@ -56,9 +56,7 @@ class StaticConstructorsFirstFixerTest extends FixerTest
                 }
             }
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             class ExampleClass extends BaseExample implements ExampleInterface
@@ -95,14 +93,9 @@ class StaticConstructorsFirstFixerTest extends FixerTest
                 }
             }
             
-            CODE;
+            PHP];
 
-        $this->assertFixed($code, $expected);
-    }
-
-    public function test_OnlyConstructorMethods_AreMoved()
-    {
-        $code = <<<'CODE'
+        yield 'Only constructor methods are moved' => [<<<'PHP'
             <?php
             
             class ExampleClass
@@ -134,9 +127,7 @@ class StaticConstructorsFirstFixerTest extends FixerTest
                 }
             }
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             class ExampleClass
@@ -168,14 +159,9 @@ class StaticConstructorsFirstFixerTest extends FixerTest
                 }
             }
             
-            CODE;
+            PHP];
 
-        $this->assertFixed($code, $expected);
-    }
-
-    public function test_AnonymousFunctions_AreIgnored()
-    {
-        $code = <<<'CODE'
+        yield 'Anonymous functions are ignored' => [<<<'PHP'
             <?php declare(strict_types=1);
             
             class Stream implements StreamInterface
@@ -200,17 +186,16 @@ class StaticConstructorsFirstFixerTest extends FixerTest
             
                 public static function fromBodyString(string $body): self {}
             
-                public function doSomething(): string {}
+                public function cloneFunction(): callable {
+                    return static function (): self {
+                        return new self($this->resource);
+                    };
+                }
             }
             
-            CODE;
+            PHP];
 
-        $this->assertUnchanged($code);
-    }
-
-    public function test_MultipleClassesInSingleFile_AreReordered()
-    {
-        $code = <<<'CODE'
+        yield 'Multiple classes in single file are reordered' => [<<<'PHP'
             <?php
             class ExampleClass
             {
@@ -224,9 +209,7 @@ class StaticConstructorsFirstFixerTest extends FixerTest
                 public static function instanceAnother(): self {}
             }
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             class ExampleClass
             {
@@ -240,9 +223,7 @@ class StaticConstructorsFirstFixerTest extends FixerTest
                 public static function someMethod(): void {}
             }
             
-            CODE;
-
-        $this->assertFixed($code, $expected);
+            PHP];
     }
 
     protected function fixer(): StaticConstructorsFirstFixer

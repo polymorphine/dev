@@ -32,11 +32,15 @@ abstract class FixerTest extends TestCase
         $this->assertSame($properties['priority'], $fixer->getPriority());
     }
 
-    public function assertFixed(string $code, string $expected, bool $checkDoubleFix = false): void
+    /** @dataProvider codeSamples */
+    public function test_CodeFixes(string $given, ?string $expected = null, bool $ignoreDoubleFix = false)
     {
-        $this->assertSame($expected, $this->fixerTestRunner()->fix($code)->fixedCode);
-        if ($checkDoubleFix) { return; }
+        $this->assertSame($expected ?? $given, $this->fixerTestRunner()->fix($given)->fixedCode);
+        $ignoreDoubleFix || $this->checkDoubleFix($expected ?? $given);
+    }
 
+    public function checkDoubleFix(string $expected): void
+    {
         $batchFixers = FixerTestRunner::batch()->fix($expected)->appliedFixers;
         $doubleFix   = in_array($this->properties()['name'], $batchFixers, true);
         if (!$doubleFix) { return; }
@@ -45,10 +49,14 @@ abstract class FixerTest extends TestCase
         $this->markTestIncomplete(sprintf($message, implode(PHP_EOL . '- ', $batchFixers)));
     }
 
-    public function assertUnchanged(string $code): void
-    {
-        $this->assertFixed($code, $code);
-    }
+    /**
+     * Data provider for `self::test_CodeFixes` method.
+     *
+     * @see self::test_CodeFixes();
+     *
+     * @return iterable<string, array{given: string, expected: null|string, checkDoubleFix: null|bool}>
+     */
+    abstract public static function codeSamples(): iterable;
 
     abstract protected function fixer(): FixerInterface;
 

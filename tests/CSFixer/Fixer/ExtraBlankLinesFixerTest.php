@@ -17,12 +17,157 @@ use Polymorphine\Dev\CSFixer\Fixer\ExtraBlankLinesFixer;
 
 class ExtraBlankLinesFixerTest extends FixerTest
 {
-    public function test_WhitespaceBeforeClassDefinition_IsExpandedIntoTwoEmptyLines()
+    public static function codeSamples(): iterable
     {
-        $code = <<<'CODE'
+        yield 'Multiple blank lines are reduced to single line' => [<<<'PHP'
+            <?php
+            
+            
+            namespace Polymorphine;
+            
+            
+            $x = 0;
+            
+            
+            if (is_even($x)) {
+            
+            
+            
+                doSomething();
+                
+                
+                return false;
+            }
+            
+            
+            // end of file
+
+            PHP, <<<'PHP'
+            <?php
+            
+            namespace Polymorphine;
+            
+            $x = 0;
+            
+            if (is_even($x)) {
+            
+                doSomething();
+            
+                return false;
+            }
+            
+            // end of file
+
+            PHP];
+
+        yield 'Blank line after namespace is added' => [<<<'PHP'
+            <?php
+            
+            namespace Polymorphine;
+            $x = 0;
+
+            PHP, <<<'PHP'
+            <?php
+            
+            namespace Polymorphine;
+            
+            $x = 0;
+
+            PHP];
+
+        yield 'Two blank lines before class are added' => [<<<'PHP'
+            <?php declare(strict_types=1);
+            
+            namespace Polymorphine;
+            
+            class TestMe {}
+
+            PHP, <<<'PHP'
+            <?php declare(strict_types=1);
+            
+            namespace Polymorphine;
+            
+            
+            class TestMe {}
+
+            PHP];
+
+        yield 'Two blank lines before class with comment are added before comment' => [<<<'PHP'
             <?php
             
             namespace Some\Package;
+            /**
+             * class description
+             */
+            final class ExampleClass {}
+            
+            PHP, <<<'PHP'
+            <?php
+            
+            namespace Some\Package;
+            
+            
+            /**
+             * class description
+             */
+            final class ExampleClass {}
+            
+            PHP];
+
+        yield 'Blank lines after comment before class are removed' => [<<<'PHP'
+            <?php
+            
+            namespace Some\Package;
+            
+            
+            /** class description */
+            
+            
+            final class ExampleClass {}
+            
+            PHP, <<<'PHP'
+            <?php
+            
+            namespace Some\Package;
+            
+            
+            /** class description */
+            final class ExampleClass {}
+            
+            PHP];
+
+        yield 'Namaspace and class spacing' => [<<<'PHP'
+            <?php
+            
+            namespace Some\Package;
+            use PHPUnit\Framework\TestCase;
+            /** interface description */
+            interface ExampleInterface
+            {
+                private function doSomething(TestCase $test): void;
+            }
+            
+            PHP, <<<'PHP'
+            <?php
+            
+            namespace Some\Package;
+            
+            use PHPUnit\Framework\TestCase;
+            
+            
+            /** interface description */
+            interface ExampleInterface
+            {
+                private function doSomething(TestCase $test): void;
+            }
+            
+            PHP];
+
+        yield 'Namespace & class with extra lines within class' => [<<<'PHP'
+            <?php
+            
+            namespace Some\Package;
+            use ExampleClass;
             /**
              * class description
              */
@@ -33,23 +178,28 @@ class ExtraBlankLinesFixerTest extends FixerTest
             
             
             
-                private int $idx;
+                private callable $hello;
             
                 public function __construct(ExampleClass $self)
                 {
                     $this->self = $self;
             
             
-                    $this->idx = 100;
+                    $this->hello = function (string $name): string {
+                        $welcome = 'Hello ' . $name;
+                        
+                        
+                        return $welcome;
+                    };
                 }
             }
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             namespace Some\Package;
+            
+            use ExampleClass;
             
             
             /**
@@ -59,49 +209,21 @@ class ExtraBlankLinesFixerTest extends FixerTest
             {
                 private ExampleClass $self;
             
-                private int $idx;
+                private callable $hello;
             
                 public function __construct(ExampleClass $self)
                 {
                     $this->self = $self;
             
-                    $this->idx = 100;
+                    $this->hello = function (string $name): string {
+                        $welcome = 'Hello ' . $name;
+            
+                        return $welcome;
+                    };
                 }
             }
             
-            CODE;
-
-        $this->assertFixed($code, $expected);
-    }
-
-    public function test_TwoEmptyLinesBeforeClassDefinition_AreInserted()
-    {
-        $code = <<<'CODE'
-            <?php
-            
-            
-            namespace Some\Package;
-            interface ExampleInterface
-            {
-                private function doSomething(): void;
-            }
-            
-            CODE;
-
-        $expected = <<<'CODE'
-            <?php
-            
-            namespace Some\Package;
-            
-            
-            interface ExampleInterface
-            {
-                private function doSomething(): void;
-            }
-            
-            CODE;
-
-        $this->assertFixed($code, $expected);
+            PHP];
     }
 
     protected function fixer(): ExtraBlankLinesFixer

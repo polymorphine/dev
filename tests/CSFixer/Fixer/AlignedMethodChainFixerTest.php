@@ -17,22 +17,17 @@ use Polymorphine\Dev\CSFixer\Fixer\AlignedMethodChainFixer;
 
 class AlignedMethodChainFixerTest extends FixerTest
 {
-    public function test_SingleLineChainCalls_AreNotChanged()
+    public static function codeSamples(): iterable
     {
-        $code = <<<'CODE'
+        yield 'Single line chain calls are not changed' => [<<<'PHP'
             <?php
             
             $someVar = $callable()->withSomething('string')->build();
             return $this->value->methodA()->methodB($foo === $bar)->baz($someVar);
 
-            CODE;
+            PHP];
 
-        $this->assertUnchanged($code);
-    }
-
-    public function test_LineBreakChainCalls_AreExpandedAndAligned()
-    {
-        $code = <<<'CODE'
+        yield 'Line break chain calls are expanded and aligned' => [<<<'PHP'
             <?php
             
             $someVar = $callable()->withSomething('string')
@@ -40,9 +35,7 @@ class AlignedMethodChainFixerTest extends FixerTest
             return $this->value->methodA()
                 ->methodB($foo === $bar)->baz($someVar);
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             $someVar = $callable()->withSomething('string')
@@ -51,14 +44,9 @@ class AlignedMethodChainFixerTest extends FixerTest
                                ->methodB($foo === $bar)
                                ->baz($someVar);
             
-            CODE;
+            PHP];
 
-        $this->assertFixed($code, $expected);
-    }
-
-    public function test_NestedMultilineChains_AreAligned()
-    {
-        $code = <<<'CODE'
+        yield 'Nested multiline chains are aligned' => [<<<'PHP'
             <?php
             
             $call->withSomething(function () {
@@ -67,9 +55,7 @@ class AlignedMethodChainFixerTest extends FixerTest
             })
             ->build();
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             $call->withSomething(function () {
@@ -78,21 +64,14 @@ class AlignedMethodChainFixerTest extends FixerTest
                  })
                  ->build();
             
-            CODE;
+            PHP, true];
 
-        $this->assertFixed($code, $expected, true);
-    }
-
-    public function test_CodeWithoutObjectOperator_IsSkipped()
-    {
-        $code = <<<'CODE'
+        yield 'Code without object operator is skipped' => [<<<'PHP'
             <?php
             
             $someVar = function_call();
             
-            CODE;
-
-        $this->assertUnchanged($code);
+            PHP];
     }
 
     protected function fixer(): AlignedMethodChainFixer

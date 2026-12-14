@@ -17,15 +17,26 @@ use Polymorphine\Dev\CSFixer\Fixer\NoCommaMultilineArrayFixer;
 
 class NoCommaMultilineArrayFixerTest extends FixerTest
 {
-    public function test_TrailingComma_IsRemovedFromMultilineArray()
+    public static function codeSamples(): iterable
     {
-        $code = <<<'CODE'
+        yield 'Trailing comma in single line array is not removed (separate fixer)' => [<<<'PHP'
             <?php
             
-            $array = [
+            doSomething(['one' => 1, 'two' => 2,]);
+            
+            $oldArray = array('one' => 'last',);
+            
+            return ['foo' => 1, 'bar' => [], 'baz' => 3,];
+            
+            PHP];
+
+        yield 'Trailing comma is removed from multiline arrays' => [<<<'PHP'
+            <?php
+            
+            doSomething([
                 'one' => 1,
                 'two' => 2,
-            ];
+            ]);
             
             $oldArray = array(
                 'one' => 'last',
@@ -34,16 +45,15 @@ class NoCommaMultilineArrayFixerTest extends FixerTest
             return ['foo' => 1, 'bar' => [
                 'nested',
                 'multiline',
-            ], 'baz' => 3];
-            CODE;
-
-        $expected = <<<'CODE'
+            ], 'baz' => 3,
+            ];
+            PHP, <<<'PHP'
             <?php
             
-            $array = [
+            doSomething([
                 'one' => 1,
                 'two' => 2
-            ];
+            ]);
             
             $oldArray = array(
                 'one' => 'last'
@@ -52,10 +62,9 @@ class NoCommaMultilineArrayFixerTest extends FixerTest
             return ['foo' => 1, 'bar' => [
                 'nested',
                 'multiline'
-            ], 'baz' => 3];
-            CODE;
-
-        $this->assertFixed($code, $expected);
+            ], 'baz' => 3
+            ];
+            PHP];
     }
 
     protected function fixer(): NoCommaMultilineArrayFixer

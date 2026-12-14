@@ -17,9 +17,108 @@ use Polymorphine\Dev\CSFixer\Fixer\SequenceAlignFixers\AlignedTypedPropertiesFix
 
 class AlignedTypedPropertiesFixerTest extends FixerTest
 {
-    public function test_Properties_AreAligned()
+    public static function codeSamples(): iterable
     {
-        $code = <<<'CODE'
+        yield 'Separated property declarations are not aligned' => [<<<'PHP'
+            <?php
+            
+            class ExampleClass
+            {
+                public Closure $test;
+            
+                public ?object $object;
+            
+                public int $number = 1000;
+            
+                private Foo\Bar $foo;
+            
+                private SomeTypeLongest $varTyped;
+            }
+            
+            PHP];
+
+        yield 'Mixed visibility property types are not aligned' => [<<<'PHP'
+            <?php
+            
+            class ExampleClass
+            {
+                public Closure $test;
+                protected Foo $var1;
+                public ?object $object;
+                protected ?FooX $var2;
+                public int $number    = 1000;
+                private Foo\Bar $foo;
+                public SomeTypeLongest $varTyped;
+                protected static ShortType $longVariable;
+                public array $another = ['a', 'b'];
+            }
+            
+            PHP, null, true];
+
+        yield 'Properties without types are not aligned' => [<<<'PHP'
+            <?php
+            
+            class ExampleClass
+            {
+                public callable $test;
+                public $resource;
+                public int $number    = 1000;
+                private Foo\Bar $foo;
+                private $varNotTyped;
+                private array $another = ['a', 'b'];
+            }
+            
+            PHP];
+
+        yield 'Matching property declarations are aligned' => [<<<'PHP'
+            <?php
+            
+            class ExampleClass
+            {
+                protected static TypedProperty $x;
+                protected static ShortType $longVariable;
+                public ?Closure $test;
+                public object $object;
+                private Typed $bar;
+                private SomeInterface $baz;
+                private $var;
+                protected int $same       = 11;
+                protected array $notChanged = [];
+                public SomeTypeLongest $varTyped;
+                protected static Foo $var1;
+                protected static ?FooX $var2;
+                public int $number    = 1000;
+                public array $another = ['a', 'b'];
+                protected Typed $variable;
+                private Foo\Bar $foo;
+            }
+            
+            PHP, <<<'PHP'
+            <?php
+            
+            class ExampleClass
+            {
+                protected static TypedProperty $x;
+                protected static ShortType     $longVariable;
+                public ?Closure $test;
+                public object   $object;
+                private Typed         $bar;
+                private SomeInterface $baz;
+                private $var;
+                protected int   $same       = 11;
+                protected array $notChanged = [];
+                public SomeTypeLongest $varTyped;
+                protected static Foo   $var1;
+                protected static ?FooX $var2;
+                public int   $number    = 1000;
+                public array $another = ['a', 'b'];
+                protected Typed $variable;
+                private Foo\Bar $foo;
+            }
+            
+            PHP, true];
+
+        yield 'Matching property declarations are aligned (fixed order)' => [<<<'PHP'
             <?php
             
             class ExampleClass
@@ -28,33 +127,21 @@ class AlignedTypedPropertiesFixerTest extends FixerTest
                 protected static ShortType $longVariable;
                 protected static Foo $var1;
                 protected static ?FooX $var2;
-            
                 public Closure $test;
                 public ?object $object;
                 public SomeTypeLongest $varTyped;
                 public int $number    = 1000;
                 public array $another = ['a', 'b'];
-            
-                public int $same       = 11;
-                public array $notChanged = [];
-                public Typed $variable;
-            
+                protected int $same       = 11;
+                protected array $notChanged = [];
+                protected Typed $variable;
                 private Foo\Bar $foo;
                 private Typed $bar;
                 private SomeInterface $baz;
-            
                 private $var;
-            
-                /** Main Constructor */
-                public function __construct(ExampleClass $self)
-                {
-                    $this->self = $self;
-                }
             }
             
-            CODE;
-
-        $expected = <<<'CODE'
+            PHP, <<<'PHP'
             <?php
             
             class ExampleClass
@@ -63,33 +150,21 @@ class AlignedTypedPropertiesFixerTest extends FixerTest
                 protected static ShortType     $longVariable;
                 protected static Foo           $var1;
                 protected static ?FooX         $var2;
-            
                 public Closure         $test;
                 public ?object         $object;
                 public SomeTypeLongest $varTyped;
                 public int             $number    = 1000;
                 public array           $another = ['a', 'b'];
-            
-                public int   $same       = 11;
-                public array $notChanged = [];
-                public Typed $variable;
-            
+                protected int   $same       = 11;
+                protected array $notChanged = [];
+                protected Typed $variable;
                 private Foo\Bar       $foo;
                 private Typed         $bar;
                 private SomeInterface $baz;
-            
                 private $var;
-            
-                /** Main Constructor */
-                public function __construct(ExampleClass $self)
-                {
-                    $this->self = $self;
-                }
             }
             
-            CODE;
-
-        $this->assertFixed($code, $expected);
+            PHP];
     }
 
     protected function fixer(): AlignedTypedPropertiesFixer
