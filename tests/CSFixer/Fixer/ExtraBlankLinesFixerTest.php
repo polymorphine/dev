@@ -62,13 +62,11 @@ class ExtraBlankLinesFixerTest extends FixerTest
 
         yield 'Blank line after namespace is added' => [<<<'PHP'
             <?php
-            
             namespace Polymorphine;
             $x = 0;
 
             PHP, <<<'PHP'
             <?php
-            
             namespace Polymorphine;
             
             $x = 0;
@@ -77,14 +75,12 @@ class ExtraBlankLinesFixerTest extends FixerTest
 
         yield 'Two blank lines before class are added' => [<<<'PHP'
             <?php declare(strict_types=1);
-            
             namespace Polymorphine;
             
             class TestMe {}
 
             PHP, <<<'PHP'
             <?php declare(strict_types=1);
-            
             namespace Polymorphine;
             
             
@@ -92,9 +88,20 @@ class ExtraBlankLinesFixerTest extends FixerTest
 
             PHP];
 
-        yield 'Two blank lines before class with comment are added before comment' => [<<<'PHP'
+        yield 'Two blank lines before class are added (after opening tag)' => [<<<'PHP'
+            <?php
+            class TestMe {}
+
+            PHP, <<<'PHP'
             <?php
             
+            
+            class TestMe {}
+
+            PHP, true];
+
+        yield 'Two blank lines before class with comment are added before comment' => [<<<'PHP'
+            <?php
             namespace Some\Package;
             /**
              * class description
@@ -103,7 +110,6 @@ class ExtraBlankLinesFixerTest extends FixerTest
             
             PHP, <<<'PHP'
             <?php
-            
             namespace Some\Package;
             
             
@@ -222,6 +228,16 @@ class ExtraBlankLinesFixerTest extends FixerTest
                     };
                 }
             }
+            
+            PHP];
+
+        yield 'Anonymous classes are ignored' => [<<<'PHP'
+            <?php
+            
+            namespace Some\Package;
+            
+            $x = new class('test') {};
+            $y = new class {};
             
             PHP];
     }

@@ -20,6 +20,9 @@ use SplFileInfo;
 
 final class ExtraBlankLinesFixer implements FixerInterface
 {
+    private const CLASS_TYPES     = [T_TRAIT, T_INTERFACE, T_CLASS];
+    private const CLASS_MODIFIERS = [T_FINAL, T_ABSTRACT];
+
     public function getName(): string
     {
         return 'Polymorphine/extra_blank_lines';
@@ -56,19 +59,19 @@ final class ExtraBlankLinesFixer implements FixerInterface
 
         $classSpacingIdx = null;
         while ($idx = $tokens->getPrevTokenOfKind($idx, [[T_WHITESPACE]])) {
-            if (!$this->hasLineBreak($tokens[$idx])) { continue; }
-            if ($this->isClassDef($idx + 1, $tokens)) {
-                $def = $idx + 1;
-                $idx = $tokens->getPrevMeaningfulToken($idx);
-
-                $classSpacingIdx = $this->twoLinesBeforeClass($idx, $def, $tokens);
+            if ($tokens[$idx - 1]->isGivenKind(T_NAMESPACE)) {
+                $this->ensureOneLineAfterNamespace($idx, $tokens, $classSpacingIdx);
                 continue;
             }
 
-            if ($tokens[$idx + 1]->isGivenKind(T_NAMESPACE)) {
-                $this->oneLineAfterNamespace($idx, $tokens, $classSpacingIdx);
+            if ($tokens[$idx - 1]->isGivenKind(self::CLASS_TYPES)) {
+                $next = $tokens->getNextMeaningfulToken($idx);
+                if (!$tokens[$next]->isGivenKind(T_STRING)) { continue; }
+                $idx = $classSpacingIdx = $this->twoLinesBeforeClass($idx - 1, $tokens);
+                continue;
             }
 
+            if (!$this->hasLineBreak($tokens[$idx])) { continue; }
             $content = $tokens[$idx]->getContent();
             $parts   = explode("\n", $content);
             $max     = $this->isTagLineBreak($tokens[$idx - 1]) ? 1 : 2;
@@ -81,42 +84,46 @@ final class ExtraBlankLinesFixer implements FixerInterface
         }
     }
 
-    private function isClassDef(int $idx, Tokens $tokens): bool
+    private function ensureOneLineAfterNamespace(int $idx, Tokens $tokens, ?int $classSpacingIdx): void
     {
-        $isClass = static fn (int $idx): bool => $tokens[$idx]->isGivenKind([T_TRAIT, T_INTERFACE, T_CLASS]);
-        return $isClass($idx) || $tokens[$idx]->isGivenKind([T_FINAL, T_ABSTRACT]) && $isClass($idx + 2);
-    }
-
-    private function twoLinesBeforeClass(int $idx, int $def, Tokens $tokens): ?int
-    {
-        $fixed = null;
-        while ($idx++ < $def) {
-            if (!$this->hasLineBreak($tokens[$idx])) { continue; }
-            $tokens[$idx] = new Token([T_WHITESPACE, "\n\n\n"]);
-            $fixed = $idx;
-            break;
-        }
-
-        while ($idx++ < $def) {
-            $spacingWhitespace = $tokens[$idx]->isWhitespace() && $tokens[$idx]->getContent() !== "\n";
-            if (!$spacingWhitespace) { continue; }
-            $tokens[$idx] = new Token([T_WHITESPACE, "\n"]);
-        }
-
-        return $fixed;
-    }
-
-    private function oneLineAfterNamespace(int $idx, Tokens $tokens, ?int $classSpacingIdx): void
-    {
-        $next = $tokens->getNextTokenOfKind($idx + 1, [';', '{', [T_CLOSE_TAG]]);
+        $next = $tokens->getNextTokenOfKind($idx, [';', '{', [T_CLOSE_TAG]]);
         if (!$tokens[$next]->equals(';')) { return; }
 
         do {
             $next++;
         } while (!$this->hasLineBreak($tokens[$next]));
 
-        if ($next === $classSpacingIdx) { return; }
-        $tokens->ensureWhitespaceAtIndex($next, 0, "\n\n");
+        $next === $classSpacingIdx || $tokens->ensureWhitespaceAtIndex($next, 0, "\n\n");
+    }
+
+    private function twoLinesBeforeClass(int $idx, Tokens $tokens): int
+    {
+        $def = $this->classDefinitionIdx($idx, $tokens);
+        $idx = $tokens->getPrevMeaningfulToken($def);
+
+        $whitespace = $this->isTagLineBreak($tokens[$idx]) ? "\n\n" : "\n\n\n";
+        $tokens->ensureWhitespaceAtIndex(++$idx, 0, $whitespace);
+
+        $classSpacing = $idx;
+        while ($idx++ < $def) {
+            $spacingWhitespace = $tokens[$idx]->isWhitespace() && $tokens[$idx]->getContent() !== "\n";
+            if (!$spacingWhitespace) { continue; }
+            $tokens[$idx] = new Token([T_WHITESPACE, "\n"]);
+        }
+
+        return $classSpacing;
+    }
+
+    private function classDefinitionIdx(int $idx, Tokens $tokens): int
+    {
+        if (!$tokens[$idx]->isGivenKind(T_CLASS)) { return $idx; }
+
+        do {
+            $def = $idx;
+            $idx = $tokens->getPrevMeaningfulToken($idx);
+        } while ($tokens[$idx]->isGivenKind(self::CLASS_MODIFIERS));
+
+        return $def;
     }
 
     private function hasLineBreak(Token $token): bool
